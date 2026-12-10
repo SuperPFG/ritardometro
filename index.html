@@ -169,7 +169,7 @@
       </div>
 
       <div id="leaderboardList"></div>
-      <div class="status-bar">Tocca un amico per vedere gli ultimi 5 ritardi</div>
+      <div class="status-bar">Tocca un amico per vedere gli ultimi 5 movimenti</div>
     </div>
 
     <!-- VISTA ADMIN -->
@@ -359,13 +359,14 @@
         const contrast = getContrastColors(bg);
         const score = sortMode === "ratio" ? p.ratio.toFixed(1) : p.minutes;
         const unit = sortMode === "ratio" ? "min / evento" : "min totali";
+        const minLabel = p.minutes < 0 ? `${p.minutes} min (anticipo)` : `${p.minutes} min`;
         return `
           <div class="card" style="background:${bg}; color:${contrast.text};" onclick="window.openHistory('${p.id}')">
             <div class="rank-left">
               <div class="rank-badge" style="background:${contrast.badgeBg}; color:${contrast.text};">${i + 1}°</div>
               <div>
                 <div class="person-name">${p.name}</div>
-                <div class="person-sub">${p.minutes} min su ${p.events} eventi</div>
+                <div class="person-sub">${minLabel} su ${p.events} eventi</div>
               </div>
             </div>
             <div class="rank-score">
@@ -377,20 +378,25 @@
       }).join("") || `<p style="text-align:center; color:var(--muted);">Nessun partecipante inserito.</p>`;
     }
 
-    // Cronologia ultimi 5 ritardi
+    // Cronologia ultimi 5 movimenti (ritardi in rosso, anticipi in verde)
     window.openHistory = (id) => {
       const p = state.people[id];
       if (!p) return;
-      document.getElementById("historyTitle").textContent = `Ultimi 5 ritardi: ${p.name}`;
+      document.getElementById("historyTitle").textContent = `Ultimi 5 movimenti: ${p.name}`;
       const history = Array.isArray(p.history) ? p.history : [];
       document.getElementById("historyContent").innerHTML = history.length
-        ? history.map(h => `
-            <div class="history-item">
-              <span style="color:var(--muted);">${h.date}</span>
-              <strong style="color:#ef4444;">+${h.delta} min</strong>
-            </div>
-          `).join("")
-        : `<p style="color:var(--muted);">Nessun ritardo registrato.</p>`;
+        ? history.map(h => {
+            const isEarly = h.delta < 0;
+            const color = isEarly ? "#10b981" : "#ef4444";
+            const sign = h.delta > 0 ? "+" : "";
+            return `
+              <div class="history-item">
+                <span style="color:var(--muted);">${h.date}</span>
+                <strong style="color:${color};">${sign}${h.delta} min</strong>
+              </div>
+            `;
+          }).join("")
+        : `<p style="color:var(--muted);">Nessun movimento registrato.</p>`;
       document.getElementById("historyOverlay").classList.add("open");
     };
     document.getElementById("closeHistoryBtn").onclick = () => {
@@ -422,12 +428,12 @@
       const session = lastSession[id];
       const isSameSession = session && (nowMs - session.time < COOLDOWN_MS);
 
-      const newMinutes = Math.max(0, (Number(p.minutes) || 0) + delta);
+      const newMinutes = (Number(p.minutes) || 0) + delta;
       let newEvents = Number(p.events) || 0;
       let history = Array.isArray(p.history) ? [...p.history] : [];
 
       if (isSameSession && history.length > 0) {
-        const updatedDelta = Math.max(0, history[0].delta + delta);
+        const updatedDelta = history[0].delta + delta;
         if (updatedDelta === 0) {
           history.shift();
           newEvents = Math.max(0, newEvents - 1);
@@ -436,7 +442,7 @@
           history[0].delta = updatedDelta;
           lastSession[id] = { time: nowMs };
         }
-      } else if (delta > 0) {
+      } else if (delta !== 0) {
         newEvents += 1;
         const now = new Date();
         const dateStr = now.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) + " " +
@@ -454,7 +460,8 @@
     };
 
     window.setField = (id, field, value) => {
-      const num = Math.max(0, parseInt(value, 10) || 0);
+      const parsed = parseInt(value, 10) || 0;
+      const num = field === "events" ? Math.max(0, parsed) : parsed;
       update(ref(db, `ritardometro/people/${id}`), { [field]: num });
     };
 
@@ -514,7 +521,7 @@
           <div class="edit-inputs">
             <div class="edit-group">
               <label>Minuti totali</label>
-              <input type="number" inputmode="numeric" value="${p.minutes || 0}" onchange="window.setField('${id}', 'minutes', this.value)" />
+              <input type="number" step="1" value="${p.minutes || 0}" onchange="window.setField('${id}', 'minutes', this.value)" />
             </div>
             <div class="edit-group">
               <label>Eventi partecipati</label>
@@ -528,8 +535,9 @@
         </div>
       `).join("");
     }
+
     if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
+      navigator.serviceWorker.register("sw.js");
     }
   </script>
 </body>
