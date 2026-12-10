@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ritardometro</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .icon-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
+    }
+    .penitenza-box {
+      background: linear-gradient(135deg, #271722 0%, #1a1826 100%);
+      border: 1px solid #4c233a;
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .penitenza-label {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #f472b6; font-weight: 700; margin-bottom: 4px;
+    }
+    .penitenza-text { font-size: 1.05rem; font-weight: 600; margin: 0; }
+    .penitenza-leader { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--card); padding: 5px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 10px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #fff; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .card:active { transform: scale(0.99); }
+    .rank-left { display: flex; align-items: center; gap: 12px; }
+    .rank-badge {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; background: var(--card-2);
+    }
+    .color-dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .person-name { font-weight: 700; font-size: 1.05rem; }
+    .person-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .rank-score { text-align: right; }
+    .score-main { font-size: 1.2rem; font-weight: 800; }
+    .score-unit { font-size: 0.75rem; color: var(--muted); }
+
+    /* Modal / Bottom Sheet */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      background: var(--card); width: 100%; max-width: 540px;
+      border-top-left-radius: 20px; border-top-right-radius: 20px;
+      padding: 20px; border-top: 1px solid var(--border);
+      max-height: 85vh; overflow-y: auto;
+    }
+    .history-item {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.9rem;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    /* Admin Controls */
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+    .admin-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 0.95rem;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 10px 0;
+    }
+    .edit-inputs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+    }
+    .edit-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .stepper { display: flex; gap: 4px; }
+    .stepper input { text-align: center; padding: 6px; }
+    .status-bar { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⏱️ Ritardometro</h1>
+      <button id="toggleAdminBtn" class="icon-btn">🔒 Admin</button>
+    </header>
+
+    <!-- VISTA PUBBLICA -->
+    <div id="publicView">
+      <div class="penitenza-box">
+        <div class="penitenza-label">🔥 Penitenza del mese</div>
+        <p id="penitenzaDisplay" class="penitenza-text">Caricamento...</p>
+        <div id="leaderWarning" class="penitenza-leader"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-mode="ratio">Media / Evento</button>
+        <button class="tab" data-mode="total">Minuti Totali</button>
+      </div>
+
+      <div id="leaderboardList"></div>
+      <div class="status-bar">Tocca un amico per vedere gli ultimi 5 ritardi</div>
+    </div>
+
+    <!-- VISTA ADMIN -->
+    <div id="adminView" class="admin-section">
+      <div id="loginBox" class="admin-card" style="text-align:center;">
+        <p style="margin-top:0; color:var(--muted);">Accesso riservato all'amministratore</p>
+        <button id="googleLoginBtn" class="btn">Accedi con Google</button>
+        <p id="authError" style="color:#f87171; font-size:0.85rem; margin-bottom:0;"></p>
+      </div>
+
+      <div id="adminControls" style="display:none;">
+        <div class="admin-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong id="adminEmailLabel" style="font-size:0.85rem; color:var(--success);"></strong>
+            <button id="logoutBtn" class="btn btn-sm btn-ghost">Esci</button>
+          </div>
+          <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:6px;">Penitenza del mese</label>
+          <div class="row">
+            <input type="text" id="penitenzaInput" placeholder="Es. Paga la pizza a tutti..." />
+            <button id="savePenitenzaBtn" class="btn">Salva</button>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:6px;">Aggiungi partecipante</label>
+          <div class="row">
+            <input type="text" id="newPersonName" placeholder="Nome amico" />
+            <input type="color" id="newPersonColor" value="#6366f1" style="width:46px; height:40px; border:none; background:none; cursor:pointer;" />
+            <button id="addPersonBtn" class="btn">+</button>
+          </div>
+        </div>
+
+        <div id="adminPeopleList"></div>
+
+        <div class="admin-card" style="text-align:center;">
+          <button id="resetAllBtn" class="btn btn-danger" style="width:100%;">⚠️ Azzera tutti i minuti, eventi e cronologie</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET CRONOLOGIA -->
+  <div id="historyOverlay" class="overlay">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="historyTitle" style="font-size:1.15rem;">Cronologia</strong>
+        <button id="closeHistoryBtn" class="btn btn-sm btn-ghost">Chiudi</button>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, update, remove, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // =========================================================
+    // >>> CONFIGURA QUI I TUOI DATI FIREBASE <<<
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqVfMtsMv4WaTGcUit523B6Zb6CGvKgPI",
+      authDomain: "ritardometro-cb4f8.firebaseapp.com",
+      databaseURL: "https://ritardometro-cb4f8-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "ritardometro-cb4f8"
+    };
+    const ADMIN_EMAIL = "protopapadavide2006@gmail.com"; // La tua email Google esatta
+    // =========================================================
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    let state = { penalty: "Nessuna penitenza impostata", people: {} };
+    let sortMode = "ratio";
+    let currentUser = null;
+
+    // Ascolto dati in tempo reale
+    onValue(ref(db, "ritardometro"), (snapshot) => {
+      const val = snapshot.val() || {};
+      state.penalty = val.penalty || "Nessuna penitenza impostata";
+      state.people = val.people || {};
+      renderPublic();
+      renderAdmin();
+    });
+
+    // Gestione Autenticazione
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const loginBox = document.getElementById("loginBox");
+      const adminControls = document.getElementById("adminControls");
+      const authError = document.getElementById("authError");
+
+      if (user && user.email === ADMIN_EMAIL) {
+        loginBox.style.display = "none";
+        adminControls.style.display = "block";
+        document.getElementById("adminEmailLabel").textContent = "✓ Loggato: " + user.email;
+        authError.textContent = "";
+      } else {
+        loginBox.style.display = "block";
+        adminControls.style.display = "none";
+        if (user) {
+          authError.textContent = "Account non autorizzato (" + user.email + ")";
+          signOut(auth);
+        }
+      }
+    });
+
+    document.getElementById("googleLoginBtn").onclick = () => {
+      signInWithPopup(auth, provider).catch((e) => {
+        document.getElementById("authError").textContent = e.message;
+      });
+    };
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    // Toggle Pubblico / Admin
+    const publicView = document.getElementById("publicView");
+    const adminView = document.getElementById("adminView");
+    const toggleBtn = document.getElementById("toggleAdminBtn");
+    toggleBtn.onclick = () => {
+      const isAdminOpen = adminView.classList.toggle("active");
+      publicView.style.display = isAdminOpen ? "none" : "block";
+      toggleBtn.textContent = isAdminOpen ? "← Classifica" : "🔒 Admin";
+    };
+
+    // Cambio Tab Classifica
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        sortMode = btn.dataset.mode;
+        renderPublic();
+      };
+    });
+
+    function getSortedPeople() {
+      return Object.entries(state.people).map(([id, p]) => {
+        const minutes = Number(p.minutes) || 0;
+        const events = Number(p.events) || 0;
+        const ratio = events > 0 ? minutes / events : 0;
+        return { id, ...p, minutes, events, ratio };
+      }).sort((a, b) => sortMode === "ratio" ? b.ratio - a.ratio : b.minutes - a.minutes);
+    }
+
+    function renderPublic() {
+      document.getElementById("penitenzaDisplay").textContent = state.penalty;
+      const list = getSortedPeople();
+      const container = document.getElementById("leaderboardList");
+      const leaderWarn = document.getElementById("leaderWarning");
+
+      if (list.length > 0 && (list[0].minutes > 0)) {
+        leaderWarn.textContent = `In testa al momento: ${list[0].name}`;
+      } else {
+        leaderWarn.textContent = "";
+      }
+
+      container.innerHTML = list.map((p, i) => {
+        const score = sortMode === "ratio" ? p.ratio.toFixed(1) : p.minutes;
+        const unit = sortMode === "ratio" ? "min / evento" : "min totali";
+        return `
+          <div class="card" style="border-left: 4px solid ${p.color || '#6366f1'}" onclick="window.openHistory('${p.id}')">
+            <div class="rank-left">
+              <div class="rank-badge">${i + 1}°</div>
+              <div>
+                <div class="person-name" style="color:${p.color || '#fff'}">${p.name}</div>
+                <div class="person-sub">${p.minutes} min su ${p.events} eventi</div>
+              </div>
+            </div>
+            <div class="rank-score">
+              <div class="score-main">${score}</div>
+              <div class="score-unit">${unit}</div>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="text-align:center; color:var(--muted);">Nessun partecipante inserito.</p>`;
+    }
+
+    // Cronologia ultimi 5 ritardi
+    window.openHistory = (id) => {
+      const p = state.people[id];
+      if (!p) return;
+      document.getElementById("historyTitle").textContent = `Ultimi 5 ritardi: ${p.name}`;
+      const history = Array.isArray(p.history) ? p.history : [];
+      document.getElementById("historyContent").innerHTML = history.length
+        ? history.map(h => `
+            <div class="history-item">
+              <span style="color:var(--muted);">${h.date}</span>
+              <strong style="color:#f87171;">+${h.delta} min</strong>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted);">Nessun ritardo registrato.</p>`;
+      document.getElementById("historyOverlay").classList.add("open");
+    };
+    document.getElementById("closeHistoryBtn").onclick = () => {
+      document.getElementById("historyOverlay").classList.remove("open");
+    };
+
+    // Azioni Admin
+    document.getElementById("savePenitenzaBtn").onclick = () => {
+      const val = document.getElementById("penitenzaInput").value.trim();
+      if (val) set(ref(db, "ritardometro/penalty"), val);
+    };
+
+    document.getElementById("addPersonBtn").onclick = () => {
+      const nameInput = document.getElementById("newPersonName");
+      const colorInput = document.getElementById("newPersonColor");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const newRef = push(ref(db, "ritardometro/people"));
+      set(newRef, { name, color: colorInput.value, minutes: 0, events: 0, history: [] });
+      nameInput.value = "";
+    };
+
+    window.quickAdjust = (id, delta) => {
+      const p = state.people[id];
+      if (!p) return;
+      const newMinutes = Math.max(0, (Number(p.minutes) || 0) + delta);
+      const newEvents = delta > 0 ? (Number(p.events) || 0) + 1 : (Number(p.events) || 0);
+      let history = Array.isArray(p.history) ? [...p.history] : [];
+      if (delta > 0) {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) + " " +
+                        now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        history.unshift({ date: dateStr, delta });
+        history = history.slice(0, 5);
+      }
+      update(ref(db, `ritardometro/people/${id}`), { minutes: newMinutes, events: newEvents, history });
+    };
+
+    window.setField = (id, field, value) => {
+      const num = Math.max(0, parseInt(value, 10) || 0);
+      update(ref(db, `ritardometro/people/${id}`), { [field]: num });
+    };
+
+    window.stepEvents = (id, delta) => {
+      const p = state.people[id];
+      if (!p) return;
+      const next = Math.max(0, (Number(p.events) || 0) + delta);
+      update(ref(db, `ritardometro/people/${id}`), { events: next });
+    };
+
+    window.updateColor = (id, color) => {
+      update(ref(db, `ritardometro/people/${id}`), { color });
+    };
+
+    window.deletePerson = (id) => {
+      if (confirm("Eliminare questo partecipante?")) {
+        remove(ref(db, `ritardometro/people/${id}`));
+      }
+    };
+
+    document.getElementById("resetAllBtn").onclick = () => {
+      if (!confirm("Azzerare minuti, eventi e cronologie di tutti?")) return;
+      const updates = {};
+      Object.keys(state.people).forEach((id) => {
+        updates[`ritardometro/people/${id}/minutes`] = 0;
+        updates[`ritardometro/people/${id}/events`] = 0;
+        updates[`ritardometro/people/${id}/history`] = [];
+      });
+      update(ref(db), updates);
+    };
+
+    function renderAdmin() {
+      const penInput = document.getElementById("penitenzaInput");
+      if (document.activeElement !== penInput) penInput.value = state.penalty;
+
+      const container = document.getElementById("adminPeopleList");
+      container.innerHTML = Object.entries(state.people).map(([id, p]) => `
+        <div class="admin-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="row">
+              <input type="color" value="${p.color || '#6366f1'}" onchange="window.updateColor('${id}', this.value)" style="width:32px; height:32px; border:none; background:none;" />
+              <strong>${p.name}</strong>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="window.deletePerson('${id}')">Elimina</button>
+          </div>
+
+          <div class="quick-grid">
+            <button class="btn btn-sm btn-ghost" onclick="window.quickAdjust('${id}', -10)">-10</button>
+            <button class="btn btn-sm btn-ghost" onclick="window.quickAdjust('${id}', -5)">-5</button>
+            <button class="btn btn-sm btn-ghost" onclick="window.quickAdjust('${id}', -1)">-1</button>
+            <button class="btn btn-sm" onclick="window.quickAdjust('${id}', 1)">+1</button>
+            <button class="btn btn-sm" onclick="window.quickAdjust('${id}', 5)">+5</button>
+            <button class="btn btn-sm" onclick="window.quickAdjust('${id}', 10)">+10</button>
+          </div>
+
+          <div class="edit-inputs">
+            <div class="edit-group">
+              <label>Minuti totali</label>
+              <input type="number" inputmode="numeric" value="${p.minutes || 0}" onchange="window.setField('${id}', 'minutes', this.value)" />
+            </div>
+            <div class="edit-group">
+              <label>Eventi partecipati</label>
+              <div class="stepper">
+                <button class="btn btn-sm btn-ghost" onclick="window.stepEvents('${id}', -1)">-</button>
+                <input type="number" inputmode="numeric" value="${p.events || 0}" onchange="window.setField('${id}', 'events', this.value)" />
+                <button class="btn btn-sm btn-ghost" onclick="window.stepEvents('${id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
