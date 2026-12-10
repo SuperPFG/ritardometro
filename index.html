@@ -15,7 +15,20 @@
       --accent: #6366f1;
       --danger: #ef4444;
       --success: #10b981;
-      --warning: #f59e0b;
+      --penitenza-bg: linear-gradient(135deg, #271722 0%, #1a1826 100%);
+      --penitenza-border: #4c233a;
+      --penitenza-label: #f472b6;
+    }
+    body.light {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --card-2: #e5e7eb;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --penitenza-bg: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 100%);
+      --penitenza-border: #f9a8d4;
+      --penitenza-label: #db2777;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -24,25 +37,27 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 40px;
+      transition: background 0.2s, color 0.2s;
     }
     .container { max-width: 540px; margin: 0 auto; padding: 16px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 16px; gap: 8px;
     }
     h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+    .header-actions { display: flex; gap: 8px; }
     .icon-btn {
       background: var(--card-2); border: 1px solid var(--border); color: var(--text);
       padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
     }
     .penitenza-box {
-      background: linear-gradient(135deg, #271722 0%, #1a1826 100%);
-      border: 1px solid #4c233a;
+      background: var(--penitenza-bg);
+      border: 1px solid var(--penitenza-border);
       border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
     }
     .penitenza-label {
       font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: #f472b6; font-weight: 700; margin-bottom: 4px;
+      color: var(--penitenza-label); font-weight: 700; margin-bottom: 4px;
     }
     .penitenza-text { font-size: 1.05rem; font-weight: 600; margin: 0; }
     .penitenza-leader { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
@@ -59,26 +74,23 @@
     .tab.active { background: var(--accent); color: #fff; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; transition: transform 0.1s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
     .card:active { transform: scale(0.99); }
     .rank-left { display: flex; align-items: center; gap: 12px; }
     .rank-badge {
-      width: 28px; height: 28px; border-radius: 8px;
+      width: 30px; height: 30px; border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.85rem; background: var(--card-2);
+      font-weight: 800; font-size: 0.85rem;
     }
-    .color-dot {
-      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-    }
-    .person-name { font-weight: 700; font-size: 1.05rem; }
-    .person-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .person-name { font-weight: 800; font-size: 1.08rem; }
+    .person-sub { font-size: 0.82rem; margin-top: 2px; opacity: 0.85; }
     .rank-score { text-align: right; }
-    .score-main { font-size: 1.2rem; font-weight: 800; }
-    .score-unit { font-size: 0.75rem; color: var(--muted); }
+    .score-main { font-size: 1.25rem; font-weight: 800; }
+    .score-unit { font-size: 0.75rem; opacity: 0.85; }
 
     /* Modal / Bottom Sheet */
     .overlay {
@@ -87,7 +99,7 @@
     }
     .overlay.open { display: flex; }
     .sheet {
-      background: var(--card); width: 100%; max-width: 540px;
+      background: var(--card); color: var(--text); width: 100%; max-width: 540px;
       border-top-left-radius: 20px; border-top-right-radius: 20px;
       padding: 20px; border-top: 1px solid var(--border);
       max-height: 85vh; overflow-y: auto;
@@ -116,7 +128,7 @@
     }
     .btn-sm { padding: 7px 10px; font-size: 0.82rem; border-radius: 8px; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
     .quick-grid {
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 10px 0;
     }
@@ -133,7 +145,10 @@
   <div class="container">
     <header>
       <h1>⏱️ Ritardometro</h1>
-      <button id="toggleAdminBtn" class="icon-btn">🔒 Admin</button>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" aria-label="Cambia tema">☀️</button>
+        <button id="toggleAdminBtn" class="icon-btn">🔒 Admin</button>
+      </div>
     </header>
 
     <!-- VISTA PUBBLICA -->
@@ -158,7 +173,7 @@
       <div id="loginBox" class="admin-card" style="text-align:center;">
         <p style="margin-top:0; color:var(--muted);">Accesso riservato all'amministratore</p>
         <button id="googleLoginBtn" class="btn">Accedi con Google</button>
-        <p id="authError" style="color:#f87171; font-size:0.85rem; margin-bottom:0;"></p>
+        <p id="authError" style="color:#ef4444; font-size:0.85rem; margin-bottom:0;"></p>
       </div>
 
       <div id="adminControls" style="display:none;">
@@ -208,17 +223,13 @@
     import { getDatabase, ref, onValue, set, update, remove, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // =========================================================
-    // >>> CONFIGURA QUI I TUOI DATI FIREBASE <<<
-    // =========================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCqVfMtsMv4WaTGcUit523B6Zb6CGvKgPI",
       authDomain: "ritardometro-cb4f8.firebaseapp.com",
       databaseURL: "https://ritardometro-cb4f8-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "ritardometro-cb4f8"
     };
-    const ADMIN_EMAIL = "protopapadavide2006@gmail.com"; // La tua email Google esatta
-    // =========================================================
+    const ADMIN_EMAIL = "protopapadavide2006@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -227,7 +238,39 @@
 
     let state = { penalty: "Nessuna penitenza impostata", people: {} };
     let sortMode = "ratio";
-    let currentUser = null;
+    let lastSession = {};
+
+    // Gestione Tema Light/Dark salvato in locale sul dispositivo
+    const themeBtn = document.getElementById("themeToggleBtn");
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.body.classList.add("light");
+        themeBtn.textContent = "🌙";
+      } else {
+        document.body.classList.remove("light");
+        themeBtn.textContent = "☀️";
+      }
+    }
+    applyTheme(localStorage.getItem("ritardometro_theme") || "dark");
+    themeBtn.onclick = () => {
+      const next = document.body.classList.contains("light") ? "dark" : "light";
+      localStorage.setItem("ritardometro_theme", next);
+      applyTheme(next);
+    };
+
+    // Calcolo automatico contrasto testo (bianco su sfondi scuri, scuro su sfondi chiari)
+    function getContrastColors(hex) {
+      const clean = (hex || "#6366f1").replace("#", "");
+      const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+      const r = parseInt(full.substring(0, 2), 16) || 0;
+      const g = parseInt(full.substring(2, 4), 16) || 0;
+      const b = parseInt(full.substring(4, 6), 16) || 0;
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (luminance > 0.58) {
+        return { text: "#111827", badgeBg: "rgba(0, 0, 0, 0.12)" };
+      }
+      return { text: "#ffffff", badgeBg: "rgba(255, 255, 255, 0.2)" };
+    }
 
     // Ascolto dati in tempo reale
     onValue(ref(db, "ritardometro"), (snapshot) => {
@@ -240,7 +283,6 @@
 
     // Gestione Autenticazione
     onAuthStateChanged(auth, (user) => {
-      currentUser = user;
       const loginBox = document.getElementById("loginBox");
       const adminControls = document.getElementById("adminControls");
       const authError = document.getElementById("authError");
@@ -302,21 +344,23 @@
       const container = document.getElementById("leaderboardList");
       const leaderWarn = document.getElementById("leaderWarning");
 
-      if (list.length > 0 && (list[0].minutes > 0)) {
+      if (list.length > 0 && list[0].minutes > 0) {
         leaderWarn.textContent = `In testa al momento: ${list[0].name}`;
       } else {
         leaderWarn.textContent = "";
       }
 
       container.innerHTML = list.map((p, i) => {
+        const bg = p.color || "#6366f1";
+        const contrast = getContrastColors(bg);
         const score = sortMode === "ratio" ? p.ratio.toFixed(1) : p.minutes;
         const unit = sortMode === "ratio" ? "min / evento" : "min totali";
         return `
-          <div class="card" style="border-left: 4px solid ${p.color || '#6366f1'}" onclick="window.openHistory('${p.id}')">
+          <div class="card" style="background:${bg}; color:${contrast.text};" onclick="window.openHistory('${p.id}')">
             <div class="rank-left">
-              <div class="rank-badge">${i + 1}°</div>
+              <div class="rank-badge" style="background:${contrast.badgeBg}; color:${contrast.text};">${i + 1}°</div>
               <div>
-                <div class="person-name" style="color:${p.color || '#fff'}">${p.name}</div>
+                <div class="person-name">${p.name}</div>
                 <div class="person-sub">${p.minutes} min su ${p.events} eventi</div>
               </div>
             </div>
@@ -339,7 +383,7 @@
         ? history.map(h => `
             <div class="history-item">
               <span style="color:var(--muted);">${h.date}</span>
-              <strong style="color:#f87171;">+${h.delta} min</strong>
+              <strong style="color:#ef4444;">+${h.delta} min</strong>
             </div>
           `).join("")
         : `<p style="color:var(--muted);">Nessun ritardo registrato.</p>`;
@@ -368,17 +412,41 @@
     window.quickAdjust = (id, delta) => {
       const p = state.people[id];
       if (!p) return;
+
+      const nowMs = Date.now();
+      const COOLDOWN_MS = 15000;
+      const session = lastSession[id];
+      const isSameSession = session && (nowMs - session.time < COOLDOWN_MS);
+
       const newMinutes = Math.max(0, (Number(p.minutes) || 0) + delta);
-      const newEvents = delta > 0 ? (Number(p.events) || 0) + 1 : (Number(p.events) || 0);
+      let newEvents = Number(p.events) || 0;
       let history = Array.isArray(p.history) ? [...p.history] : [];
-      if (delta > 0) {
+
+      if (isSameSession && history.length > 0) {
+        const updatedDelta = Math.max(0, history[0].delta + delta);
+        if (updatedDelta === 0) {
+          history.shift();
+          newEvents = Math.max(0, newEvents - 1);
+          delete lastSession[id];
+        } else {
+          history[0].delta = updatedDelta;
+          lastSession[id] = { time: nowMs };
+        }
+      } else if (delta > 0) {
+        newEvents += 1;
         const now = new Date();
         const dateStr = now.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) + " " +
                         now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
         history.unshift({ date: dateStr, delta });
         history = history.slice(0, 5);
+        lastSession[id] = { time: nowMs };
       }
-      update(ref(db, `ritardometro/people/${id}`), { minutes: newMinutes, events: newEvents, history });
+
+      update(ref(db, `ritardometro/people/${id}`), {
+        minutes: newMinutes,
+        events: newEvents,
+        history
+      });
     };
 
     window.setField = (id, field, value) => {
@@ -411,6 +479,7 @@
         updates[`ritardometro/people/${id}/events`] = 0;
         updates[`ritardometro/people/${id}/history`] = [];
       });
+      lastSession = {};
       update(ref(db), updates);
     };
 
@@ -423,7 +492,7 @@
         <div class="admin-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div class="row">
-              <input type="color" value="${p.color || '#6366f1'}" onchange="window.updateColor('${id}', this.value)" style="width:32px; height:32px; border:none; background:none;" />
+              <input type="color" value="${p.color || '#6366f1'}" onchange="window.updateColor('${id}', this.value)" style="width:32px; height:32px; border:none; background:none; cursor:pointer;" />
               <strong>${p.name}</strong>
             </div>
             <button class="btn btn-sm btn-danger" onclick="window.deletePerson('${id}')">Elimina</button>
